@@ -3,7 +3,7 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "codeutils"
-version = "1.4.7"
+version = "1.4.9"
 readme = "README.md"
 authors = [
   {name = "Isaac Onagh", email = "hellboynaz@gmail.com"}
