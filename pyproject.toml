@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "codeutils"
+version = "1.4.7"
+readme = "README.md"
+authors = [
+  {name = "Isaac Onagh", email = "hellboynaz@gmail.com"}
+]
+requires-python = ">= 3.12"
+
