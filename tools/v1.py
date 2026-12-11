@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 import ast
 import builtins
 import keyword
@@ -11,7 +10,6 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterator, Sequence
-
 import libcst as cst
 
 try:
@@ -24,9 +22,7 @@ try:
     import libcst as cst
 except ImportError:
     cst = None
-
 __all__: list[str] = ["ASTStripper", "TSStripper", "CSTStripper", "LIBCSTStripper", "shorten_names"]
-
 _Edit = tuple[int, int, bytes]
 _NL = re.compile(rb"\r\n|\r|\n")
 _NL_STR = re.compile(r"\r\n|\r|\n")
@@ -679,20 +675,14 @@ def shorten_names(path: str | Path, backup: bool = True) -> bool:
 
 
 # --------------- full stripper
-
-
 from __future__ import annotations
-
 import re
 from dataclasses import dataclass
-
 import libcst as cst
-
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
 #: Regex matching a "commented-out code" line. A fairly conservative heuristic:
 #: a comment whose body looks like a statement / expression (ends with a
 #: typical code token, has balanced brackets, contains an operator or an
@@ -722,7 +712,6 @@ _COMMENTED_CODE_RE = re.compile(
     """,
     re.VERBOSE,
 )
-
 #: Regex matching a Python "lang" directive (`# noqa`, `# fmt: off`, `# type: ignore`, ...)
 _DIRECTIVE_RE = re.compile(
     r"""
@@ -769,27 +758,20 @@ def _is_pure_comment(comment: cst.Comment) -> bool:
 # ---------------------------------------------------------------------------
 # Options
 # ---------------------------------------------------------------------------
-
-
 @dataclass
 class StripOptions:
     """Controls what gets removed by :class:`LIBCSTStripper`."""
 
     #: Remove standalone comments (comment-only lines / empty lines).
     strip_comments: bool = True
-
     #: Remove docstrings from module, classes and functions.
     strip_docstrings: bool = True
-
     #: Keep the module-level docstring even when ``strip_docstrings`` is set.
     preserve_module_docstring: bool = False
-
     #: Keep ``#!`` shebang line (module-level).
     preserve_shebang: bool = True
-
     #: Keep Python language directives (``# noqa``, ``# fmt: off``, ...).
     preserve_directives: bool = True
-
     #: Keep comments that look like commented-out code.
     preserve_commented_code: bool = True
 
@@ -805,8 +787,6 @@ class StripOptions:
 # ---------------------------------------------------------------------------
 # Transformer
 # ---------------------------------------------------------------------------
-
-
 class _Transformer(cst.CSTTransformer):
     def __init__(self, options: StripOptions) -> None:
         super().__init__()
@@ -853,7 +833,6 @@ class _Transformer(cst.CSTTransformer):
     # -- module handling -----------------------------------------------------
     def leave_Module(self, original_node, updated_node):
         body = list(updated_node.body)
-
         # Drop module docstring unless preservation is requested.
         if (
             body
@@ -862,7 +841,6 @@ class _Transformer(cst.CSTTransformer):
             and not self.options.preserve_module_docstring
         ):
             body = body[1:]
-
         # Protect shebang / encoding / directive lines at the very top.
         # (libcst keeps them as EmptyLine/TrailingWhitespace already; nothing
         # extra is required here beyond the comment filter above, but we make
@@ -871,7 +849,6 @@ class _Transformer(cst.CSTTransformer):
             first = body[0]
             # nothing to do — handled by comment preservation
             _ = first
-
         return updated_node.with_changes(body=body)
 
     # -- block/body docstring stripping -------------------------------------
@@ -901,8 +878,6 @@ class _Transformer(cst.CSTTransformer):
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
-
-
 class LIBCSTStripper:
     def __init__(self, options: StripOptions | None = None) -> None:
         self.options = options or StripOptions()
@@ -916,8 +891,6 @@ class LIBCSTStripper:
 # ---------------------------------------------------------------------------
 # Convenience wrappers
 # ---------------------------------------------------------------------------
-
-
 def strip_comments(code: str, **kw) -> str:
     """Remove only comments (keep docstrings)."""
     return LIBCSTStripper(StripOptions.only_comments()).strip(code)
